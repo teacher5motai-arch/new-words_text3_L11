@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Chinese Vocabulary Builder</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f1f5f9;
+        }
+        svg {
+            max-width: 100%;
+            height: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-radius: 20px;
+            background-color: white;
+        }
+    </style>
+</head>
+<body>
+
+<svg id="main-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 760" width="840" height="760">
+    <defs>
+        <style>
+            <![CDATA[
+            @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap');
+            
+            text {
+                font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+                user-select: none;
+            }
+            
+            .card {
+                fill: #ffffff;
+                stroke: #e2e8f0;
+                stroke-width: 2px;
+                transition: all 0.3s ease;
+            }
+            
+            .interactive-group {
+                cursor: pointer;
+                transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            
+            /* Hover effects */
+            .interactive-group:hover {
+                transform: translateY(-5px);
+            }
+            .interactive-group:hover .card {
+                stroke: #3b82f6;
+                filter: drop-shadow(0 10px 15px rgba(59, 130, 246, 0.2));
+            }
+            .interactive-group:hover .speaker-icon {
+                stroke: #3b82f6;
+            }
+            
+            .speaker-icon {
+                transition: stroke 0.3s ease;
+            }
+
+            /* Study Mode CSS */
+            .study-mode .pinyin-text,
+            .study-mode .en-text {
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+            
+            .study-mode .interactive-group:hover .pinyin-text,
+            .study-mode .interactive-group:hover .en-text {
+                opacity: 1;
+            }
+
+            .btn-group { cursor: pointer; }
+            .btn-group:hover rect { fill: #2563eb; }
+            .btn-group.active rect { fill: #ef4444; }
+            .btn-group.active:hover rect { fill: #dc2626; }
+            ]]>
+        </style>
+        
+        <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f8fafc" />
+            <stop offset="100%" stop-color="#f1f5f9" />
+        </linearGradient>
+    </defs>
+
+    <script type="text/javascript">
+        <![CDATA[
+        let studyMode = false;
+
+        // 发音功能 (Text-to-Speech)
+        function playAudio(text, element) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // 停止之前的发音
+                
+                let utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.85; // 稍微放慢语速，适合学习者
+                
+                // 发音时的视觉反馈（喇叭变色）
+                const icon = element.querySelector('.speaker-icon');
+                const originalStroke = icon.getAttribute('stroke');
+                icon.setAttribute('stroke', '#ef4444');
+                
+                utterance.onend = function() {
+                    // 发音结束恢复颜色，考虑hover状态
+                    icon.setAttribute('stroke', '#9ca3af');
+                };
+                
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("抱歉，您的浏览器不支持文字转语音功能。");
+            }
+        }
+
+        // 切换学习模式 (隐藏拼音和英文)
+        function toggleStudyMode() {
+            studyMode = !studyMode;
+            const svg = document.getElementById('main-svg');
+            const btnGroup = document.getElementById('mode-btn');
+            const btnText = document.getElementById('mode-btn-text');
+            
+            if (studyMode) {
+                svg.classList.add('study-mode');
+                btnGroup.classList.add('active');
+                btnText.textContent = "退出测试模式";
+            } else {
+                svg.classList.remove('study-mode');
+                btnGroup.classList.remove('active');
+                btnText.textContent = "开启测试模式";
+            }
+        }
+        ]]>
+    </script>
+
+    <!-- 背景 -->
+    <rect width="100%" height="100%" fill="url(#bg-grad)" rx="20" />
+
+    <!-- 顶部标题区 -->
+    <text x="420" y="55" font-size="34" font-weight="bold" fill="#1e293b" text-anchor="middle">生词 New Words (11-6)</text>
+    <text x="420" y="85" font-size="15" fill="#64748b" text-anchor="middle">💡 点击卡片即可朗读发音 (Click a card to hear pronunciation) </text>
+    
+    <!-- 学习模式切换按钮 -->
+    <g id="mode-btn" class="btn-group" transform="translate(640, 35)" onclick="toggleStudyMode()">
+        <rect width="160" height="40" rx="20" fill="#3b82f6" style="transition: fill 0.3s;" />
+        <text id="mode-btn-text" x="80" y="26" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">开启测试模式</text>
+    </g>
+
+    <!-- ================= 卡片网格区域 ================= -->
+
+    <!-- 第1行 -->
+    <!-- 14: 弟弟 -->
+    <g transform="translate(30, 120)">
+        <g class="interactive-group" onclick="playAudio('弟弟', this)">
+            <rect class="card" width="240" height="130" rx="16" />
+            <circle cx="25" cy="25" r="14" fill="#fee2e2" />
+            <text x="25" y="30" font-size="14" font-weight="bold" fill="#991b1b" text-anchor="middle">14</text>
+            <path class="speaker-icon" d="M200,20 l0,10 l5,0 l5,5 l0,-20 l-5,5 Z M213,20 a4,4 0 0,1 0,10 m3,-14 a8,8 0 0,1 0,18" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text class="zh-text" x="120" y="60" font-size="36" font-weight="bold" fill="#0f172a" text-anchor="middle">弟弟</text>
+            <text class="pinyin-text" x="120" y="88" font-size="18" fill="#dc2626" text-anchor="middle">dìdi</text>
+            <text class="en-text" x="120" y="112" font-size="13" text-anchor="middle">
+                <tspan fill="#64748b" font-style="italic">n. </tspan><tspan fill="#334155">younger brother</tspan>
+            </text>
+        </g>
+    </g>
+
+    <!-- 15: 起床 -->
+    <g transform="translate(300, 120)">
+        <g class="interactive-group" onclick="playAudio('起床', this)">
+            <rect class="card" width="240" height="130" rx="16" />
+            <circle cx="25" cy="25" r="14" fill="#fee2e2" />
+            <text x="25" y="30" font-size="14" font-weight="bold" fill="#991b1b" text-anchor="middle">15</text>
+            <path class="speaker-icon" d="M200,20 l0,10 l5,0 l5,5 l0,-20 l-5,5 Z M213,20 a4,4 0 0,1 0,10 m3,-14 a8,8 0 0,1 0,18" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text class="zh-text" x="120" y="60" font-size="36" font-weight="bold" fill="#0f172a" text-anchor="middle">起床</text>
+            <text class="pinyin-text" x="120" y="88" font-size="18" fill="#dc2626" text-anchor="middle">qǐchuáng</text>
+            <text class="en-text" x="120" y="112" font-size="13" text-anchor="middle">
+                <tspan fill="#64748b" font-style="italic">v. </tspan><tspan fill="#334155">get up; get out of bed</tspan>
+            </text>
+        </g>
+    </g>
+
+    <!-- 16: 睡觉 -->
+    <g transform="translate(570, 120)">
+        <g class="interactive-group" onclick="playAudio('睡觉', this)">
+            <rect class="card" width="240" height="130" rx="16" />
+            <circle cx="25" cy="25" r="14" fill="#fee2e2" />
+            <text x="25" y="30" font-size="14" font-weight="bold" fill="#991b1b" text-anchor="middle">16</text>
+            <path class="speaker-icon" d="M200,20 l0,10 l5,0 l5,5 l0,-20 l-5,5 Z M213,20 a4,4 0 0,1 0,10 m3,-14 a8,8 0 0,1 0,18" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text class="zh-text" x="120" y="60" font-size="36" font-weight="bold" fill="#0f172a" text-anchor="middle">睡觉</text>
+            <text class="pinyin-text" x="120" y="88" font-size="18" fill="#dc2626" text-anchor="middle">shuìjiào</text>
+            <text class="en-text" x="120" y="112" font-size="13" text-anchor="middle">
+                <tspan fill="#64748b" font-style="italic">v. </tspan><tspan fill="#334155">sleep</tspan>
+            </text>
+        </g>
+    </g>
+
+    <!-- 第2行 -->
+    <!-- 17: 睡 -->
+    <g transform="translate(30, 270)">
+        <g class="interactive-group" onclick="playAudio('睡', this)">
+            <rect class="card" width="240" height="130" rx="16" />
+            <circle cx="25" cy="25" r="14" fill="#fee2e2" />
+            <text x="25" y="30" font-size="14" font-weight="bold" fill="#991b1b" text-anchor="middle">17</text>
+            <path class="speaker-icon" d="M200,20 l0,10 l5,0 l5,5 l0,-20 l-5,5 Z M213,20 a4,4 0 0,1 0,10 m3,-14 a8,8 0 0,1 0,18" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text class="zh-text" x="120" y="60" font-size="36" font-weight="bold" fill="#0f172a" text-anchor="middle">睡</text>
+            <text class="pinyin-text" x="120" y="88" font-size="18" fill="#dc2626" text-anchor="middle">shuì</text>
+            <text class="en-text" x="120" y="112" font-size="13" text-anchor="middle">
+                <tspan fill="#64748b" font-style="italic">v. </tspan><tspan fill="#334155">sleep</tspan>
+            </text>
+        </g>
+    </g>
+
+    <!-- 18: 那里 -->
+    <g transform="translate(300, 270)">
+        <g class="interactive-group" onclick="playAudio('那里', this)">
+            <rect class="card" width="240" height="130" rx="16" />
+            <circle cx="25" cy="25" r="14" fill="#fee2e2" />
+            <text x="25" y="30" font-size="14" font-weight="bold" fill="#991b1b" text-anchor="middle">18</text>
+            <path class="speaker-icon" d="M200,20 l0,10 l5,0 l5,5 l0,-20 l-5,5 Z M213,20 a4,4 0 0,1 0,10 m3,-14 a8,8 0 0,1 0,18" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text class="zh-text" x="120" y="60" font-size="36" font-weight="bold" fill="#0f172a" text-anchor="middle">那里</text>
+            <text class="pinyin-text" x="120" y="88" font-size="18" fill="#dc2626" text-anchor="middle">nàlǐ</text>
+            <text class="en-text" x="120" y="112" font-size="13" text-anchor="middle">
+                <tspan fill="#64748b" font-style="italic">pron. </tspan><tspan fill="#334155">there; that place</tspan>
+            </text>
+        </g>
+    </g>
+
+    <!-- 19: 哪里 -->
+    <g transform="translate(570, 270)">
+        <g class="interactive-group" onclick="playAudio('哪里', this)">
+            <rect class="card" width="240" height="130" rx="16" />
+            <circle cx="25" cy="25" r="14" fill="#fee2e2" />
+            <text x="25" y="30" font-size="14" font-weight="bold" fill="#991b1b" text-anchor="middle">19</text>
+            <path class="speaker-icon" d="M200,20 l0,10 l5,0 l5,5 l0,-20 l-5,5 Z M213,20 a4,4 0 0,1 0,10 m3,-14 a8,8 0 0,1 0,18" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text class="zh-text" x="120" y="60" font-size="36" font-weight="bold" fill="#0f172a" text-anchor="middle">哪里</text>
+            <text class="pinyin-text" x="120" y="88" font-size="18" fill="#dc2626" text-anchor="middle">nǎlǐ</text>
+            <text class="en-text" x="120" y="112" font-size="13" text-anchor="middle">
+                <tspan fill="#64748b" font-style="italic">pron. </tspan><tspan fill="#334155">where</tspan>
+            </text>
+        </g>
+    </g>
+
+    <!-- 第3行 -->
+    <!-- 20: 昨天 -->
+    <g transform="translate(30, 420)">
+        <g class="interactive-group" onclick="playAudio('昨天', this)">
+            <rect class="card" width="240" height="130" rx="16" />
+            <circle cx="25" cy="25" r="14" fill="#fee2e2" />
+            <text x="25" y="30" font-size="14" font-weight="bold" fill="#991b1b" text-anchor="middle">20</text>
+            <path class="speaker-icon" d="M200,20 l0,10 l5,0 l5,5 l0,-20 l-5,5 Z M213,20 a4,4 0 0,1 0,10 m3,-14 a8,8 0 0,1 0,18" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text class="zh-text" x="120" y="60" font-size="36" font-weight="bold" fill="#0f172a" text-anchor="middle">昨天</text>
+            <text class="pinyin-text" x="120" y="88" font-size="18" fill="#dc2626" text-anchor="middle">zuótiān</text>
+            <text class="en-text" x="120" y="112" font-size="13" text-anchor="middle">
+                <tspan fill="#64748b" font-style="italic">n. </tspan><tspan fill="#334155">yesterday</tspan>
+            </text>
+        </g>
+    </g>
+
+    <!-- 21: 问 -->
+    <g transform="translate(300, 420)">
+        <g class="interactive-group" onclick="playAudio('问', this)">
+            <rect class="card" width="240" height="130" rx="16" />
+            <circle cx="25" cy="25" r="14" fill="#fee2e2" />
+            <text x="25" y="30" font-size="14" font-weight="bold" fill="#991b1b" text-anchor="middle">21</text>
+            <path class="speaker-icon" d="M200,20 l0,10 l5,0 l5,5 l0,-20 l-5,5 Z M213,20 a4,4 0 0,1 0,10 m3,-14 a8,8 0 0,1 0,18" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text class="zh-text" x="120" y="60" font-size="36" font-weight="bold" fill="#0f172a" text-anchor="middle">问</text>
+            <text class="pinyin-text" x="120" y="88" font-size="18" fill="#dc2626" text-anchor="middle">wèn</text>
+            <text class="en-text" x="120" y="112" font-size="13" text-anchor="middle">
+                <tspan fill="#64748b" font-style="italic">v. </tspan><tspan fill="#334155">ask</tspan>
+            </text>
+        </g>
+    </g>
+
+    <!-- 22: 对 -->
+    <g transform="translate(570, 420)">
+        <g class="interactive-group" onclick="playAudio('对', this)">
+            <rect class="card" width="240" height="130" rx="16" />
+            <circle cx="25" cy="25" r="14" fill="#fee2e2" />
+            <text x="25" y="30" font-size="14" font-weight="bold" fill="#991b1b" text-anchor="middle">22</text>
+            <path class="speaker-icon" d="M200,20 l0,10 l5,0 l5,5 l0,-20 l-5,5 Z M213,20 a4,4 0 0,1 0,10 m3,-14 a8,8 0 0,1 0,18" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text class="zh-text" x="120" y="60" font-size="36" font-weight="bold" fill="#0f172a" text-anchor="middle">对</text>
+            <text class="pinyin-text" x="120" y="88" font-size="18" fill="#dc2626" text-anchor="middle">duì</text>
+            <text class="en-text" x="120" y="112" font-size="13" text-anchor="middle">
+                <tspan fill="#64748b" font-style="italic">prep. </tspan><tspan fill="#334155">to; towards</tspan>
+            </text>
+        </g>
+    </g>
+
+    <!-- 第4行 -->
+    <!-- 23: 说 -->
+    <g transform="translate(30, 570)">
+        <g class="interactive-group" onclick="playAudio('说', this)">
+            <rect class="card" width="240" height="130" rx="16" />
+            <circle cx="25" cy="25" r="14" fill="#fee2e2" />
+            <text x="25" y="30" font-size="14" font-weight="bold" fill="#991b1b" text-anchor="middle">23</text>
+            <path class="speaker-icon" d="M200,20 l0,10 l5,0 l5,5 l0,-20 l-5,5 Z M213,20 a4,4 0 0,1 0,10 m3,-14 a8,8 0 0,1 0,18" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text class="zh-text" x="120" y="60" font-size="36" font-weight="bold" fill="#0f172a" text-anchor="middle">说</text>
+            <text class="pinyin-text" x="120" y="88" font-size="18" fill="#dc2626" text-anchor="middle">shuō</text>
+            <text class="en-text" x="120" y="112" font-size="13" text-anchor="middle">
+                <tspan fill="#64748b" font-style="italic">v. </tspan><tspan fill="#334155">speak; talk; say</tspan>
+            </text>
+        </g>
+    </g>
+
+    <!-- 24: 要 -->
+    <g transform="translate(300, 570)">
+        <g class="interactive-group" onclick="playAudio('要', this)">
+            <rect class="card" width="240" height="130" rx="16" />
+            <circle cx="25" cy="25" r="14" fill="#fee2e2" />
+            <text x="25" y="30" font-size="14" font-weight="bold" fill="#991b1b" text-anchor="middle">24</text>
+            <path class="speaker-icon" d="M200,20 l0,10 l5,0 l5,5 l0,-20 l-5,5 Z M213,20 a4,4 0 0,1 0,10 m3,-14 a8,8 0 0,1 0,18" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text class="zh-text" x="120" y="60" font-size="36" font-weight="bold" fill="#0f172a" text-anchor="middle">要</text>
+            <text class="pinyin-text" x="120" y="88" font-size="18" fill="#dc2626" text-anchor="middle">yào</text>
+            <text class="en-text" x="120" y="112" font-size="13" text-anchor="middle">
+                <tspan fill="#64748b" font-style="italic">mod. </tspan><tspan fill="#334155">want; wish</tspan>
+            </text>
+        </g>
+    </g>
+
+    <!-- 25: 小朋友 -->
+    <g transform="translate(570, 570)">
+        <g class="interactive-group" onclick="playAudio('小朋友', this)">
+            <rect class="card" width="240" height="130" rx="16" />
+            <circle cx="25" cy="25" r="14" fill="#fee2e2" />
+            <text x="25" y="30" font-size="14" font-weight="bold" fill="#991b1b" text-anchor="middle">25</text>
+            <path class="speaker-icon" d="M200,20 l0,10 l5,0 l5,5 l0,-20 l-5,5 Z M213,20 a4,4 0 0,1 0,10 m3,-14 a8,8 0 0,1 0,18" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text class="zh-text" x="120" y="60" font-size="36" font-weight="bold" fill="#0f172a" text-anchor="middle">小朋友</text>
+            <text class="pinyin-text" x="120" y="88" font-size="18" fill="#dc2626" text-anchor="middle">xiǎopéngyǒu</text>
+            <text class="en-text" x="120" y="112" font-size="13" text-anchor="middle">
+                <tspan fill="#64748b" font-style="italic">n. </tspan><tspan fill="#334155">child; kid</tspan>
+            </text>
+        </g>
+    </g>
+</svg>
+
+</body>
+</html>
